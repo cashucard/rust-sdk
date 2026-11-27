@@ -1,0 +1,5 @@
+# UniFFI's settings for the generated bindings. Swift's module is UpperCamel, as Swift names its modules: `import
+# CashuCard` (its C side CashuCardFFI); the SwiftPM package's identity stays `cashucard`. Kotlin keeps the package
+# UniFFI derives from the library, `uniffi.cashucard`.
+[bindings.swift]
+module_name = "CashuCard"

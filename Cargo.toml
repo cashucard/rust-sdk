@@ -1,0 +1,53 @@
+[package]
+name = "cashucard"
+version = "0.6.0"
+edition = "2021"
+license = "MIT"
+description = "Take payments from the card (card software 3.1, and any 3.x) and phone taps in any wallet: the tap payload, both sides of the tap, the card protocol and the mint calls, with the ecash paid out by an engine or kept by the wallet."
+repository = "https://github.com/cashucard/rust-sdk"
+homepage = "https://cashucard.org/developers"
+readme = "README.md"
+include = ["src/**/*.rs", "uniffi-bindgen.rs", "uniffi.toml", "Cargo.toml", "Cargo.lock", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[lib]
+crate-type = ["lib", "staticlib", "cdylib"]
+name = "cashucard"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# none: the payload alone (parse_offer, build_offer, offer_to_link, link_to_offer).
+default = ["card"]
+# both sides of the Bluetooth tap.
+tap = ["dep:sha2", "dep:hkdf", "dep:x25519-dalek", "dep:chacha20poly1305", "dep:rand_core"]
+# the card, the mint calls, the take, the change, the payout and the UniFFI bindings.
+card = ["tap", "dep:cashu", "dep:bitcoin", "dep:reqwest", "dep:uniffi", "dep:thiserror", "dep:zeroize", "dep:url"]
+# a mint at http://127.0.0.1, http://localhost or http://[::1] is taken (the tests' stand-in mints); never in a release build
+test-loopback = []
+# the four payload calls for a page or a test, as WebAssembly.
+wasm = ["dep:wasm-bindgen"]
+bindgen = ["card", "uniffi/cli"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# The tap: RustCrypto (and dalek for X25519).
+sha2 = { version = "0.10", optional = true }
+hkdf = { version = "0.12", optional = true }
+x25519-dalek = { version = "2", features = ["static_secrets"], optional = true }
+chacha20poly1305 = { version = "0.10", optional = true }
+rand_core = { version = "0.6", features = ["getrandom"], optional = true }
+# Cashu types and the blind-signature maths (NUT-00, NUT-01, NUT-02, NUT-12) from the CDK.
+cashu = { version = "0.18", default-features = false, features = ["wallet"], optional = true }
+# secp256k1 with BIP-340, ECDH and the curve: the same build the cashu crate uses.
+bitcoin = { version = "0.32", default-features = false, features = ["std", "rand-std"], optional = true }
+# The mint and engine client.
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"], optional = true }
+thiserror = { version = "2", optional = true }
+zeroize = { version = "1", optional = true }
+url = { version = "2", optional = true }
+uniffi = { version = "0.29", optional = true }
+wasm-bindgen = { version = "0.2", optional = true }
